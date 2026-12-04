@@ -10,15 +10,17 @@ import {
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) struct CacheEntry[T] {
   key : String
   val : T
   expire_ms : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn[T : Eq] CacheEntry::equal(Self[T], Self[T]) -> Bool
 pub fn[T : Eq] CacheEntry::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T : @debug.Debug] CacheEntry::to_repr(Self[T]) -> @debug.Repr
 
+#derive(Eq, Hash, @debug.Debug)
 pub(all) enum EventKind {
   Hit
   Miss
@@ -26,9 +28,9 @@ pub(all) enum EventKind {
   Drop
   Set
   Del
-} derive(Eq, Hash, @debug.Debug)
+}
 pub fn EventKind::equal(Self, Self) -> Bool
-pub fn EventKind::hash(Self) -> Int
+pub fn EventKind::hash(Self) -> Int32
 pub fn EventKind::hash_combine(Self, Hasher) -> Unit
 pub fn EventKind::not_equal(Self, Self) -> Bool
 pub fn EventKind::output(Self, &Logger) -> Unit
@@ -40,11 +42,12 @@ type Item[T]
 
 type Listener[T]
 
+#derive(Eq, @debug.Debug)
 pub(all) struct SetEntry[T] {
   key : String
   val : T
   ttl_ms : Int64?
-} derive(Eq, @debug.Debug)
+}
 pub fn[T : Eq] SetEntry::equal(Self[T], Self[T]) -> Bool
 pub fn[T] SetEntry::new(String, T, ttl_ms? : Int64) -> Self[T]
 pub fn[T : Eq] SetEntry::not_equal(Self[T], Self[T]) -> Bool
@@ -54,32 +57,33 @@ pub struct TTL[T] {
   store : Map[String, Item[T]]
   listeners : Map[EventKind, Array[Listener[T]]]
   mut default_ttl_ms : Int64
-  mut capacity : Int
-  mut next_listener_id : Int
+  mut capacity : Int32
+  mut next_listener_id : Int32
 }
-pub fn[T] TTL::add_listener(Self[T], EventKind, (TTLEvent[T]) -> Unit) -> Int
-pub fn[T] TTL::capacity(Self[T]) -> Int
+pub fn[T] TTL::add_listener(Self[T], EventKind, (TTLEvent[T]) -> Unit) -> Int32
+pub fn[T] TTL::capacity(Self[T]) -> Int32
 pub fn[T] TTL::clear(Self[T]) -> Unit
 pub fn[T] TTL::default_ttl_ms(Self[T]) -> Int64
 pub fn[T] TTL::del(Self[T], String) -> T?
 pub fn[T] TTL::entries(Self[T], now_ms~ : Int64) -> Array[CacheEntry[T]]
 pub fn[T] TTL::get(Self[T], String, now_ms~ : Int64) -> T?
 pub fn[T] TTL::has(Self[T], String, now_ms~ : Int64) -> Bool
-pub fn[T] TTL::mset(Self[T], ArrayView[SetEntry[T]], now_ms~ : Int64) -> Int
-pub fn[T] TTL::new(default_ttl_ms? : Int64, capacity? : Int) -> Self[T]
-pub fn[T] TTL::purge_expired(Self[T], now_ms~ : Int64) -> Int
-pub fn[T] TTL::remove_listener(Self[T], EventKind, Int) -> Bool
+pub fn[T] TTL::mset(Self[T], ArrayView[SetEntry[T]], now_ms~ : Int64) -> Int32
+pub fn[T] TTL::new(default_ttl_ms? : Int64, capacity? : Int32) -> Self[T]
+pub fn[T] TTL::purge_expired(Self[T], now_ms~ : Int64) -> Int32
+pub fn[T] TTL::remove_listener(Self[T], EventKind, Int32) -> Bool
 pub fn[T] TTL::set(Self[T], String, T, now_ms~ : Int64, ttl_ms? : Int64) -> Bool
-pub fn[T] TTL::set_capacity(Self[T], Int) -> Bool
+pub fn[T] TTL::set_capacity(Self[T], Int32) -> Bool
 pub fn[T] TTL::set_default_ttl_ms(Self[T], Int64) -> Unit
-pub fn[T] TTL::size(Self[T], now_ms? : Int64) -> Int
+pub fn[T] TTL::size(Self[T], now_ms? : Int64) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) struct TTLEvent[T] {
   kind : EventKind
   key : String
   val : T?
   expire_ms : Int64?
-} derive(Eq, @debug.Debug)
+}
 pub fn[T : Eq] TTLEvent::equal(Self[T], Self[T]) -> Bool
 pub fn[T : Eq] TTLEvent::not_equal(Self[T], Self[T]) -> Bool
 pub fn[T : @debug.Debug] TTLEvent::to_repr(Self[T]) -> @debug.Repr

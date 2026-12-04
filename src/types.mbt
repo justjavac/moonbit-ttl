@@ -1,5 +1,6 @@
 ///|
 /// Event kind emitted by a `TTL` cache.
+#derive(Debug, Eq, Hash)
 pub(all) enum EventKind {
   /// A key was found and has not expired.
   Hit
@@ -13,7 +14,7 @@ pub(all) enum EventKind {
   Set
   /// A key was removed manually, by replacement, by clear, or by expiry.
   Del
-} derive(Debug, Eq, Hash)
+}
 
 ///|
 pub extend EventKind with @moonbitlang/core/debug.Debug::{to_repr}
@@ -26,12 +27,13 @@ pub extend EventKind with Hash::{hash, hash_combine}
 
 ///|
 /// Event payload passed to cache listeners.
+#derive(Debug, Eq)
 pub(all) struct TTLEvent[T] {
   kind : EventKind
   key : String
   val : T?
   expire_ms : Int64?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend TTLEvent with @moonbitlang/core/debug.Debug::{to_repr}
@@ -41,11 +43,12 @@ pub extend TTLEvent with Eq::{not_equal, equal}
 
 ///|
 /// Item returned by `TTL::entries`.
+#derive(Debug, Eq)
 pub(all) struct CacheEntry[T] {
   key : String
   val : T
   expire_ms : Int64
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend CacheEntry with @moonbitlang/core/debug.Debug::{to_repr}
@@ -55,11 +58,12 @@ pub extend CacheEntry with Eq::{not_equal, equal}
 
 ///|
 /// Item accepted by `TTL::mset`.
+#derive(Debug, Eq)
 pub(all) struct SetEntry[T] {
   key : String
   val : T
   ttl_ms : Int64?
-} derive(Debug, Eq)
+}
 
 ///|
 pub extend SetEntry with @moonbitlang/core/debug.Debug::{to_repr}
