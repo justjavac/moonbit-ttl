@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -15,7 +14,7 @@ concurrency:
 
 jobs:
   test:
-    name: Test and Coverage (${{ matrix.name }})
+    name: Test (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -23,13 +22,10 @@ jobs:
         include:
           - os: ubuntu-latest
             name: Linux
-            coverage_flag: linux
           - os: macos-latest
             name: macOS
-            coverage_flag: macos
           - os: windows-latest
             name: Windows
-            coverage_flag: windows
 
     steps:
       - name: Checkout
@@ -50,23 +46,11 @@ jobs:
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           "$HOME/.moon/bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Test with coverage
+      - name: Test
         shell: bash
         run: |
           moon update
-          moon test --target native --enable-coverage
-          moon coverage analyze -p justjavac/ttl -- -f cobertura -o coverage.xml
-
-      - name: Upload coverage to Codecov (${{ matrix.name }})
-        uses: codecov/codecov-action@v5
-        with:
-          files: coverage.xml
-          flags: ${{ matrix.coverage_flag }}
-          disable_search: true
-          fail_ci_if_error: true
-          skip_validation: true
-          use_oidc: true
-          verbose: true
+          moon test --target all
 
   verify:
     name: Verify Generated Files

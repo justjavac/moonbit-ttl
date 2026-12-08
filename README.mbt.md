@@ -1,7 +1,6 @@
 # justjavac/ttl
 
 [![CI](https://github.com/justjavac/moonbit-ttl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/justjavac/moonbit-ttl/actions/workflows/ci.yml)
-[![coverage](https://img.shields.io/codecov/c/github/justjavac/moonbit-ttl/main?label=coverage)](https://codecov.io/gh/justjavac/moonbit-ttl)
 
 A small runtime-neutral TTL cache for MoonBit.
 
