@@ -199,3 +199,36 @@ test "replacing an expired key emits expired del then set" {
   assert_true(cache.set("k", "v2", now_ms=20L))
   assert_eq(events.join(", "), "Set:k, Expired:k, Del:k, Set:k")
 }
+
+///|
+test "removing a listener during dispatch does not skip others" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new()
+  let log : Array[String] = []
+  let mut id_b : Int32 = 0
+  cache.add_listener(Hit, fn(_ : @ttl.TTLEvent[String]) {
+    log.push("A")
+    ignore(cache.remove_listener(Hit, id_b))
+  })
+  |> ignore
+  id_b = cache.add_listener(Hit, fn(_ : @ttl.TTLEvent[String]) { log.push("B") })
+  assert_true(cache.set("k", "v", now_ms=0L))
+  ignore(cache.get("k", now_ms=1L))
+  ignore(cache.get("k", now_ms=2L))
+  assert_eq(log.join(", "), "A, B, A")
+}
+
+///|
+test "adding a listener during dispatch takes effect on the next event" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new()
+  let log : Array[String] = []
+  cache.add_listener(Hit, fn(_ : @ttl.TTLEvent[String]) {
+    log.push("first")
+    cache.add_listener(Hit, fn(_ : @ttl.TTLEvent[String]) { log.push("second") })
+    |> ignore
+  })
+  |> ignore
+  assert_true(cache.set("k", "v", now_ms=0L))
+  ignore(cache.get("k", now_ms=1L))
+  ignore(cache.get("k", now_ms=2L))
+  assert_eq(log.join(", "), "first, first, second")
+}
