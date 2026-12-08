@@ -56,7 +56,8 @@ pub fn[T] TTL::set(
     Some(ttl) => ttl
     None => self.default_ttl_ms
   }
-  let already_present = self.store.contains(key)
+  let existing = self.store.get(key)
+  let already_present = existing is Some(_)
   if !already_present && self.store.length() >= self.capacity {
     // A full cache may still hold expired entries that lazy cleanup has not
     // removed yet. Reclaim those slots before deciding to drop a new key.
@@ -66,8 +67,14 @@ pub fn[T] TTL::set(
     self.emit(Drop, key, Some(val), None)
     false
   } else {
-    if already_present {
-      ignore(self.del(key))
+    match existing {
+      Some(item) =>
+        if item.expire_ms <= now_ms {
+          self.remove_expired_key(key, item)
+        } else {
+          ignore(self.del(key))
+        }
+      None => ()
     }
     let expire_ms = now_ms + ttl
     self.store[key] = { val, expire_ms, }
