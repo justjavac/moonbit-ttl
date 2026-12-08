@@ -1,0 +1,5 @@
+import {
+  "justjavac/ttl",
+}
+
+pkgtype(kind: "executable")
