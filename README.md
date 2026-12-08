@@ -1,12 +1,12 @@
 # justjavac/ttl
 
-[![CI](https://github.com/justjavac/ttl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/justjavac/ttl/actions/workflows/ci.yml)
-[![coverage](https://img.shields.io/codecov/c/github/justjavac/ttl/main?label=coverage)](https://codecov.io/gh/justjavac/ttl)
-[![linux](https://img.shields.io/codecov/c/github/justjavac/ttl/main?flag=linux&label=linux)](https://codecov.io/gh/justjavac/ttl)
-[![macos](https://img.shields.io/codecov/c/github/justjavac/ttl/main?flag=macos&label=macos)](https://codecov.io/gh/justjavac/ttl)
-[![windows](https://img.shields.io/codecov/c/github/justjavac/ttl/main?flag=windows&label=windows)](https://codecov.io/gh/justjavac/ttl)
+[![CI](https://github.com/justjavac/moonbit-ttl/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/justjavac/moonbit-ttl/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/codecov/c/github/justjavac/moonbit-ttl/main?label=coverage)](https://codecov.io/gh/justjavac/moonbit-ttl)
+[![linux](https://img.shields.io/codecov/c/github/justjavac/moonbit-ttl/main?flag=linux&label=linux)](https://codecov.io/gh/justjavac/moonbit-ttl)
+[![macos](https://img.shields.io/codecov/c/github/justjavac/moonbit-ttl/main?flag=macos&label=macos)](https://codecov.io/gh/justjavac/moonbit-ttl)
+[![windows](https://img.shields.io/codecov/c/github/justjavac/moonbit-ttl/main?flag=windows&label=windows)](https://codecov.io/gh/justjavac/moonbit-ttl)
 
-`justjavac/ttl` is a small in-memory TTL(Time To Live) cache for MoonBit. It is inspired by [justjavac/deno_ttl](https://github.com/justjavac/deno_ttl), with the API adapted for MoonBit packages and cross-target builds.
+`justjavac/ttl` is a small in-memory TTL(Time To Live) cache for MoonBit, with an API adapted for MoonBit packages and cross-target builds.
 
 The package is runtime-neutral. It does not read the system clock or schedule timers internally. Instead, callers pass `now_ms` to operations that need time, and expired entries are removed lazily when they are read, checked, listed, counted with a timestamp, or explicitly purged.
 

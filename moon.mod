@@ -4,7 +4,7 @@ version = "0.1.4"
 
 readme = "README.mbt.md"
 
-repository = "https://github.com/justjavac/ttl"
+repository = "https://github.com/justjavac/moonbit-ttl"
 
 license = "MIT"
 
