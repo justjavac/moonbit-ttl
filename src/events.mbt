@@ -49,10 +49,14 @@ pub fn[T] TTL::remove_listener(
 ///|
 fn[T] TTL::dispatch(self : TTL[T], event : TTLEvent[T]) -> Unit {
   match self.listeners.get(event.kind) {
-    Some(listeners) =>
-      for listener in listeners {
+    Some(listeners) => {
+      // Iterate over a snapshot so a callback may add or remove listeners
+      // without affecting the current dispatch.
+      let snapshot = listeners.map(fn(listener) { listener })
+      for listener in snapshot {
         (listener.callback)(event)
       }
+    }
     None => ()
   }
 }
