@@ -58,6 +58,11 @@ pub fn[T] TTL::set(
   }
   let already_present = self.store.contains(key)
   if !already_present && self.store.length() >= self.capacity {
+    // A full cache may still hold expired entries that lazy cleanup has not
+    // removed yet. Reclaim those slots before deciding to drop a new key.
+    ignore(self.purge_expired(now_ms~))
+  }
+  if !already_present && self.store.length() >= self.capacity {
     self.emit(Drop, key, Some(val), None)
     false
   } else {
