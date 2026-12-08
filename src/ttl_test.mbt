@@ -177,3 +177,25 @@ test "multiple listeners per kind and missing listener removal" {
 test "event kind shows Drop" {
   assert_eq(@ttl.EventKind::Drop.to_string(), "Drop")
 }
+
+///|
+test "replacing an expired key emits expired del then set" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=10L)
+  let events : Array[String] = []
+  cache.add_listener(Expired, fn(event) {
+    events.push("\{event.kind}:\{event.key}")
+  })
+  |> ignore
+  cache.add_listener(Del, fn(event) {
+    events.push("\{event.kind}:\{event.key}")
+  })
+  |> ignore
+  cache.add_listener(Set, fn(event) {
+    events.push("\{event.kind}:\{event.key}")
+  })
+  |> ignore
+
+  assert_true(cache.set("k", "v1", now_ms=0L))
+  assert_true(cache.set("k", "v2", now_ms=20L))
+  assert_eq(events.join(", "), "Set:k, Expired:k, Del:k, Set:k")
+}
