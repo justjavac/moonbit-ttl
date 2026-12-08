@@ -114,3 +114,66 @@ test "capacity reclaims expired entries before dropping" {
   // A genuinely full cache of live entries still drops new keys.
   assert_false(cache.set("third", "v", now_ms=21L))
 }
+
+///|
+test "default ttl getter and setter" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=10L)
+  assert_eq(cache.default_ttl_ms(), 10L)
+  cache.set_default_ttl_ms(25L)
+  assert_eq(cache.default_ttl_ms(), 25L)
+  assert_true(cache.set("k", "v", now_ms=0L))
+  guard cache.get("k", now_ms=24L) is Some("v") else {
+    fail("expected hit before new default ttl")
+  }
+  guard cache.get("k", now_ms=25L) is None else {
+    fail("expected expiry at new default ttl")
+  }
+}
+
+///|
+test "has covers missing live and expired keys" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=10L)
+  assert_false(cache.has("missing", now_ms=0L))
+  assert_true(cache.set("k", "v", now_ms=0L))
+  assert_true(cache.has("k", now_ms=9L))
+  assert_false(cache.has("k", now_ms=10L))
+  assert_eq(cache.size(), 0)
+}
+
+///|
+test "size with timestamp purges expired entries" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=10L)
+  assert_true(cache.set("k", "v", now_ms=0L))
+  assert_eq(cache.size(), 1)
+  assert_eq(cache.size(now_ms=10L), 0)
+  assert_eq(cache.size(), 0)
+}
+
+///|
+test "replacing a live key keeps the newest value" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=100L)
+  assert_true(cache.set("k", "v1", now_ms=0L))
+  assert_true(cache.set("k", "v2", now_ms=1L))
+  guard cache.get("k", now_ms=2L) is Some("v2") else {
+    fail("expected replacement value")
+  }
+}
+
+///|
+test "multiple listeners per kind and missing listener removal" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new()
+  let hits : Array[String] = []
+  cache.add_listener(Hit, fn(event) { hits.push("first:\{event.key}") })
+  |> ignore
+  cache.add_listener(Hit, fn(event) { hits.push("second:\{event.key}") })
+  |> ignore
+  assert_false(cache.remove_listener(Miss, 1))
+  assert_true(cache.set("k", "v", now_ms=0L))
+  ignore(cache.get("k", now_ms=1L))
+  assert_eq(hits.join(", "), "first:k, second:k")
+}
+
+///|
+test "event kind shows Drop" {
+  assert_eq(@ttl.EventKind::Drop.to_string(), "Drop")
+}
