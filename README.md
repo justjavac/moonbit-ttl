@@ -41,11 +41,17 @@ fn main {
 }
 ```
 
-Run the bundled example:
+Run the bundled examples:
 
 ```bash
 moon run src/examples/basic --target native
+moon run src/examples/events --target native
+moon run src/examples/capacity --target native
 ```
+
+- `basic` — set/get with an explicit clock and lazy expiry.
+- `events` — observe `Set`, `Hit`, and `Expired` through listeners.
+- `capacity` — see a full cache reject a new key, then accept it after an expired entry is reclaimed.
 
 ## Time Model
 
@@ -146,7 +152,9 @@ This repository follows the same root-documentation and `src` package layout use
 | `README.md` | Detailed GitHub-facing documentation. |
 | `README.mbt.md` | Concise MoonBit markdown README with checked example. |
 | `src/` | Main `justjavac/ttl` package. |
-| `src/examples/basic/` | Runnable example package. |
+| `src/examples/basic/` | Runnable example: set/get and expiry. |
+| `src/examples/events/` | Runnable example: event listeners. |
+| `src/examples/capacity/` | Runnable example: capacity and expired-entry reclamation. |
 | `.github/workflows/ci.yml` | Multi-platform MoonBit CI. |
 
 ## Development
@@ -155,6 +163,8 @@ This repository follows the same root-documentation and `src` package layout use
 moon check --target all
 moon test --target all
 moon run src/examples/basic --target native
+moon run src/examples/events --target native
+moon run src/examples/capacity --target native
 ```
 
 Regenerate public interfaces after API changes:
