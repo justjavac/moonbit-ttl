@@ -99,3 +99,18 @@ test "mset entries purge and listener removal" {
   assert_eq(cache.size(), 0)
   assert_eq(hits.join(", "), "foo")
 }
+
+///|
+test "capacity reclaims expired entries before dropping" {
+  let cache : @ttl.TTL[String] = @ttl.TTL::new(default_ttl_ms=10L, capacity=1)
+  assert_true(cache.set("old", "v", now_ms=0L))
+  // "old" has expired at 10L but is still stored; a new key must be accepted
+  // after lazy cleanup reclaims the slot.
+  assert_true(cache.set("new", "v", now_ms=20L))
+  assert_eq(cache.size(), 1)
+  guard cache.get("new", now_ms=21L) is Some("v") else {
+    fail("expected new to survive")
+  }
+  // A genuinely full cache of live entries still drops new keys.
+  assert_false(cache.set("third", "v", now_ms=21L))
+}
