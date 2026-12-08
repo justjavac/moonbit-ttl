@@ -59,7 +59,7 @@ This explicit clock model makes the package deterministic in tests and keeps it 
 
 ## API
 
-### `TTL::new(default_ttl_ms? : Int64 = 10_000L, capacity? : Int = 1_000_000_000) -> TTL[T]`
+### `TTL::new(default_ttl_ms? : Int64 = 10_000L, capacity? : Int32 = 1_000_000_000) -> TTL[T]`
 
 Creates an empty cache. `default_ttl_ms` is used by `set` and `mset` when no per-entry TTL is supplied. `capacity` limits the number of distinct keys.
 
@@ -67,7 +67,7 @@ Creates an empty cache. `default_ttl_ms` is used by `set` and `mset` when no per
 
 Adds or replaces a key. Returns `false` when the key is new and the cache is already at capacity. Replacing an existing key emits `Del` for the old entry and `Set` for the new entry.
 
-### `TTL::mset(entries, now_ms~) -> Int`
+### `TTL::mset(entries, now_ms~) -> Int32`
 
 Adds multiple entries and returns how many were accepted. Use `SetEntry::new(key, val, ttl_ms?)` to build each entry.
 
@@ -87,11 +87,11 @@ Deletes a key and returns its value when present.
 
 Deletes all entries.
 
-### `TTL::purge_expired(now_ms~) -> Int`
+### `TTL::purge_expired(now_ms~) -> Int32`
 
 Removes all expired entries and returns the number removed.
 
-### `TTL::size(now_ms?) -> Int`
+### `TTL::size(now_ms?) -> Int32`
 
 Returns the number of stored entries. If `now_ms` is supplied, expired entries are purged before counting.
 
